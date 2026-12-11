@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.env
+chroma_db/
+.DS_Store
+data/page_images/*.png

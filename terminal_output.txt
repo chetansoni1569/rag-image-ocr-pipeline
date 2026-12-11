@@ -1,0 +1,145 @@
+========== STEP 0: RUN INFO ==========
+Student / team : Chetan Soni
+Document       : sample_pdf_with_images_and_text.pdf
+Python version : 3.13.9
+Libraries      : pymupdf==2.1, pytesseract==0.3.13, sentence-transformers==6.3.0, chromadb==1.5.9, rank-bm25==0.2.2
+OCR engine     : Tesseract 5.5.5
+LLM used       : Local HuggingFace (Qwen/Qwen2.5-1.5B-Instruct)
+Run started    : 2026-12-11 15:23:45
+
+
+========== STEP 1: LOAD & EXTRACT (IMAGE TO TEXT) ==========
+File: sample_pdf_with_images_and_text.pdf
+Pages loaded: 3
+Page | Text layer chars | Images | OCR chars | Method
+1    | 366              | 1      | 370       | OCR (Tesseract, 300 dpi)
+2    | 433              | 1      | 439       | OCR (Tesseract, 300 dpi)
+3    | 520              | 1      | 525       | OCR (Tesseract, 300 dpi)
+Total characters: 1334
+
+
+========== STEP 2: CLEAN ==========
+Characters before cleaning: 1334
+Characters after cleaning : 1311
+Method                      | Count
+Whitespace Removal          | 3
+Header and Footer Removal   | 1
+Page Number Removal         | 0
+Duplicate Text Removal      | 0
+Text Normalization          | 3
+--- Sample BEFORE (page 1, first 300 characters) ---
+Sample PDF: Images + Text
+
+A small mixed-content document for testing PDF reading, OCR, and text extraction.
+
+Image 1: A simple illustrated city skyline.
+
+Why this PDF is useful
+
+This document contains selectable text as well as embedded raster images. You can use it to test
+whether a PDF tool can e
+--- Sample AFTER (page 1, first 300 characters) ---
+Sample PDF: Images + Text
+
+A small mixed-content document for testing PDF reading, OCR, and text extraction.
+
+Image 1: A simple illustrated city skyline.
+
+Why this PDF is useful
+
+This document contains selectable text as well as embedded raster images. You can use it to test whether a PDF tool can e
+
+
+========== STEP 3: CHUNK (SEMANTIC) ==========
+Method: Semantic Chunking (split where similarity between neighbouring sentences drops)
+Parameters: model=all-MiniLM-L6-v2, similarity_threshold=0.3, min_chars=120, max_chars=700, never across pages
+Number of chunks: 6
+Chunk length (characters): min 151 | avg 216 | max 325
+--- Sample chunk 1 ---
+id: p1_c00 | metadata: page 1
+Sample PDF: Images + Text A small mixed-content document for testing PDF reading, OCR, and text extraction. Image 1: A simple illustrated city skyline.
+--- Sample chunk 2 ---
+id: p1_c01 | metadata: page 1
+Why this PDF is useful This document contains selectable text as well as embedded raster images. You can use it to test whether a PDF tool can extract paragraphs, identify headings, and inspect images on each page.
+
+
+========== STEP 4: EMBED ==========
+Model: sentence-transformers/all-MiniLM-L6-v2 (SBERT)
+Embedding dimension: 384
+Vectors created: 6
+Time taken: 0.02 s
+
+
+========== STEP 5: VECTOR STORE ==========
+Store: ChromaDB
+Collection / index name: sample_pdf_rag
+Vectors stored: 6
+Distance metric: cosine
+
+
+========== STEP 6: RETRIEVE (HYBRID SEARCH) ==========
+Question: How do trees help reduce urban heat and support biodiversity?
+Rank | Chunk id | Page | Dense rank | BM25 rank | RRF score
+1    | p2_c03   | 2    | 1          | 1         | 0.0328
+2    | p2_c02   | 2    | 2          | 2         | 0.0323
+3    | p1_c00   | 1    | 3          | 4         | 0.0315
+
+
+========== STEP 7: ANSWERS ==========
+Q1: What can we test using this sample PDF document?
+A1: We can test whether a PDF tool can extract paragraphs, identify headings, and inspect images on each page using this sample PDF document. [page 1]
+Sources: p1_c01, p1_c00, p3_c05
+Refused: NO (top score 0.71, threshold 0.3)
+----------
+Q2: How do green spaces and trees help cities?
+A2: Green spaces and trees help cities by supporting biodiversity and reducing urban heat, as stated on page 2. Trees also benefit future generations through their role in absorbing carbon dioxide and providing habitats for wildlife. [page 2]
+Sources: p2_c03, p2_c02, p1_c00
+Refused: NO (top score 0.79, threshold 0.3)
+----------
+Q3 (out of scope): What is the placement record of the college?
+A3: I couldn't find this in the document.
+Sources: p3_c05, p2_c02, p1_c01
+Refused: YES (top score 0.07, threshold 0.3)
+----------
+Q4 (instructor): How can a student use one computer according to the short example?
+A4: A student can research a topic online, write notes in a document, create a presentation, and share the finished work with classmates using one computer. [page 3]
+Sources: p3_c05, p3_c04, p1_c00
+Refused: NO (top score 0.70, threshold 0.3)
+----------
+
+
+========== STEP 8: EVALUATION (K = 3) ==========
+Pipeline: Naive RAG
+ID  | Hit@3 | RR   | Correctness | Faithfulness | Refused
+Q1  | 1     | 1.00 | 0.93        | 0.88         | no
+Q2  | 1     | 1.00 | 0.89        | 0.86         | no
+Q3  | 1     | 1.00 | 0.74        | 0.86         | no
+Q4  | 1     | 1.00 | 0.94        | 1.00         | no
+Q5  | 1     | 1.00 | 0.90        | 0.90         | no
+X1  | -     | -    | -           | -            | yes
+X2  | -     | -    | -           | -            | yes
+X3  | -     | -    | -           | -            | yes
+
+
+Pipeline: Required (Hybrid)
+ID  | Hit@3 | RR   | Correctness | Faithfulness | Refused
+Q1  | 1     | 1.00 | 0.93        | 0.88         | no
+Q2  | 1     | 1.00 | 0.38        | 0.49         | no
+Q3  | 1     | 1.00 | 0.79        | 0.85         | no
+Q4  | 1     | 1.00 | 0.94        | 1.00         | no
+Q5  | 1     | 1.00 | 0.90        | 0.90         | no
+X1  | -     | -    | -           | -            | yes
+X2  | -     | -    | -           | -            | yes
+X3  | -     | -    | -           | -            | yes
+
+
+---------- SUMMARY ----------
+Pipeline           | Hit@3 | MRR  | Correctness | Faithfulness | Refusal rate
+Naive RAG          | 1.00  | 1.00 | 0.88        | 0.90         | 1.00 (3 of 3)
+Required (Hybrid)  | 1.00  | 1.00 | 0.79        | 0.82         | 1.00 (3 of 3)
+Wrongly refused in-scope questions: Naive 0 | Required 0
+Average time per question: Naive 3.42 s | Required 3.70 s
+Saved per-question results to results.csv
+
+
+========== RUN COMPLETE: 90.0 s ==========

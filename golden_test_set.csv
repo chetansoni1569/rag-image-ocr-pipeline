@@ -1,0 +1,9 @@
+id,question,reference_answer,expected_page,should_refuse
+Q1,What can I test using this sample PDF document?,You can test whether a PDF tool can extract paragraphs identify headings and inspect embedded raster images on each page.,1,False
+Q2,What image is shown on the first page of the document?,Image 1 shows a simple illustrated city skyline.,1,False
+Q3,How do trees and green parks help cities and the environment?,Trees absorb carbon dioxide release oxygen provide shade create habitats for birds and insects support biodiversity and green spaces help reduce urban heat and make cities more pleasant places to live in.,2,False
+Q4,How do students use laptops and computers for their schoolwork?,Students use laptops to attend classes write reports practise programming collaborate on projects research topics online write notes create presentations and share finished work with classmates.,3,False
+Q5,When is technology considered most helpful according to the document?,Technology is most useful when it is used thoughtfully and responsibly.,3,False
+X1,What is the average annual rainfall in Mumbai?,REFUSE,,True
+X2,Who is the author of this PDF document and when was it published?,REFUSE,,True
+X3,Which programming language should students learn first for web development?,REFUSE,,True
